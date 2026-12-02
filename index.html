@@ -13,6 +13,9 @@
       .chooser .work-grid { margin-top: 2.5rem; }
       .chooser .work-card.fde { background: linear-gradient(160deg, #1b2032, #161a28); }
       .chooser .work-card.fde .card-index, .chooser .work-card.fde strong { color: #a9a4ff; }
+      .chooser .work-card.draft { background: linear-gradient(160deg, #221e17, #1c1914); opacity: 0.72; border-style: dashed; }
+      .chooser .work-card.draft .card-index, .chooser .work-card.draft strong { color: #f2b978; }
+      .draft-tag { display: inline-block; margin-left: 0.5rem; padding: 0.1rem 0.55rem; border: 1px solid #f2b978; border-radius: 999px; color: #f2b978; font-size: 0.7rem; letter-spacing: 0.08em; text-transform: uppercase; vertical-align: middle; }
       .chooser-links { margin-top: 2.5rem; display: flex; gap: 1.5rem; flex-wrap: wrap; color: var(--ink-muted); font-size: 0.9rem; }
     </style>
   </head>
@@ -41,6 +44,16 @@
             </div>
             <div class="card-bottom">
               <p class="card-result"><strong>Runnable builds, honest evals</strong>Human-gated triage agents, a healthcare prior-auth RAG system with a real eval harness, and a live personal finance automation stack.</p>
+            </div>
+          </a>
+          <a class="work-card draft" href="arch/" aria-label="Solution and AI Product Architecture portfolio (draft, not for evaluation)">
+            <div class="card-top">
+              <span class="card-index">Portfolio 03 <span class="draft-tag">Draft</span></span>
+              <h3>Solution &amp; AI Product Architecture</h3>
+              <span class="card-company">Decisions · Control boundaries · Contracts</span>
+            </div>
+            <div class="card-bottom">
+              <p class="card-result"><strong>Work in progress — not for evaluation</strong>Architecture write-ups for governed agent systems and marketplace platforms. Still under review; please use the two portfolios above.</p>
             </div>
           </a>
         </div>
