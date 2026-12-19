@@ -1,9 +1,11 @@
 # Copies the portfolio sites from their source repos into this Pages repo.
-#   tpm-portfolio: index.html, app.js, styles.css  -> tpm/
-#   fde-portfolio: site/                           -> fde/
-#   arch-portfolio: site/                          -> arch/ (draft)
-# The source repos are private, so checkout needs the PORTFOLIO_SOURCE_TOKEN secret:
-# a fine-grained token with read-only "Contents" access to those three repos.
+#   tpm-portfolio: index.html, app.js, styles.css, artifacts/  -> tpm/
+#   fde-portfolio: site/                                       -> fde/
+#   arch-portfolio: site/, case-studies/, decisions/           -> arch/ (draft)
+# The Markdown folders are copied so the sites can show them in their document
+# viewer (#/doc/...), because the tpm and arch repos are private.
+# tpm-portfolio and arch-portfolio are private, so checkout needs the PORTFOLIO_SOURCE_TOKEN secret:
+# a fine-grained token with read-only "Contents" access to the source repos.
 # Runs hourly, on demand (Actions tab -> Run workflow), and immediately when a
 # source repo sends a "portfolio-updated" repository_dispatch event.
 name: Sync portfolios
@@ -59,6 +61,9 @@ jobs:
           for f in index.html app.js styles.css; do
             cp "_src/tpm/$f" "tpm/$f"
           done
+          if [ -d _src/tpm/artifacts ]; then
+            rsync -a --delete --exclude '.*' _src/tpm/artifacts/ tpm/artifacts/
+          fi
           if [ -d _src/fde/site ]; then
             rsync -a --delete --exclude '.*' _src/fde/site/ fde/
           else
@@ -66,6 +71,11 @@ jobs:
           fi
           if [ -d _src/arch/site ]; then
             rsync -a --delete --exclude '.*' _src/arch/site/ arch/
+            for d in case-studies decisions; do
+              if [ -d "_src/arch/$d" ]; then
+                rsync -a --delete --exclude '.*' "_src/arch/$d/" "arch/$d/"
+              fi
+            done
           else
             echo "arch-portfolio has no site/ folder yet; leaving arch/ unchanged"
           fi

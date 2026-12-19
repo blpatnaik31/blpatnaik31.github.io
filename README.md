@@ -27,8 +27,9 @@ exactly what GitHub Pages serves.
 │       └── guard-synced-folders.yml Fails any PR or push that hand-edits tpm/, fde/, arch/
 ├── tpm/                             Portfolio 01, Technical Program Management   (SYNCED)
 │   ├── index.html                   Page shell: header, nav, footer, empty <main>
-│   ├── app.js                       All content + hash router that renders each page
-│   └── styles.css                   Shared design system (teal accent)
+│   ├── app.js                       All content, hash router, and Markdown document viewer
+│   ├── styles.css                   Shared design system (teal accent)
+│   └── artifacts/*.md               Templates shown in the in-site document viewer
 ├── fde/                             Portfolio 02, Forward-Deployed Engineering   (SYNCED)
 │   ├── index.html
 │   ├── app.js
@@ -38,7 +39,9 @@ exactly what GitHub Pages serves.
     ├── index.html
     ├── app.js
     ├── styles.css                   Same design system, violet accent
-    └── arch.css                     Architecture-only extras
+    ├── arch.css                     Architecture-only extras
+    ├── case-studies/*.md            Full write-ups shown in the document viewer
+    └── decisions/*.md               ADRs shown in the document viewer
 ```
 
 | Path | Owned by | Edit here? |
@@ -46,18 +49,18 @@ exactly what GitHub Pages serves.
 | `index.html` | this repo | **Yes** |
 | `README.md`, `.nojekyll` | this repo | **Yes** |
 | `CLAUDE.md`, `.github/workflows/*` | this repo | **Yes** |
-| `tpm/*` | `blpatnaik31/tpm-portfolio`, private (repo root: `index.html`, `app.js`, `styles.css`) | No, edit the source repo |
-| `fde/*` | `blpatnaik31/fde-portfolio`, private (`site/` folder) | No, edit the source repo |
-| `arch/*` | `blpatnaik31/arch-portfolio`, private (`site/` folder) | No, edit the source repo |
+| `tpm/*` | `blpatnaik31/tpm-portfolio`, private (repo root: `index.html`, `app.js`, `styles.css`, plus `artifacts/`) | No, edit the source repo |
+| `fde/*` | [`blpatnaik31/fde-portfolio`](https://github.com/blpatnaik31/fde-portfolio), public (`site/` folder) | No, edit the source repo |
+| `arch/*` | `blpatnaik31/arch-portfolio`, private (`site/` folder, plus `case-studies/` and `decisions/`) | No, edit the source repo |
 
 ### Public URLs
 
 | URL | Serves |
 | --- | --- |
 | `/` | `index.html` (landing page) |
-| `/tpm/` | TPM portfolio. Pages: `#/`, `#/work`, `#/work/<slug>`, `#/artifacts`, `#/artifacts/<slug>`, `#/about` |
+| `/tpm/` | TPM portfolio. Pages: `#/`, `#/work`, `#/work/<slug>`, `#/artifacts`, `#/artifacts/<slug>`, `#/doc/artifacts/<file>.md`, `#/about` |
 | `/fde/` | FDE portfolio. Pages: `#/`, `#/projects`, `#/projects/<slug>`, `#/principles`, `#/about` |
-| `/arch/` | Architecture portfolio (draft). Pages: `#/`, `#/case-studies`, `#/case-studies/<slug>`, `#/decisions`, `#/principles`, `#/about` |
+| `/arch/` | Architecture portfolio (draft). Pages: `#/`, `#/case-studies`, `#/case-studies/<slug>`, `#/decisions`, `#/principles`, `#/about`, `#/doc/<case-studies or decisions>/<file>.md` |
 
 ---
 
@@ -81,9 +84,9 @@ and adds a small `<style>` block of its own for the chooser cards.
 
 | Portfolio | Data to edit | Notes |
 | --- | --- | --- |
-| TPM | `caseStudies` (case studies), `artifacts` (delivery templates), `skillRows` (About page skills matrix) | Each case study's `visual` key selects a hand-built diagram in `visualFor()`. Each artifact's `source` is a path inside `tpm-portfolio` (no longer linked from the site). |
+| TPM | `caseStudies` (case studies), `artifacts` (delivery templates), `skillRows` (About page skills matrix) | Each case study's `visual` key selects a hand-built diagram in `visualFor()`. Each artifact's `source` is the Markdown file its **Read the template** button opens in the document viewer. |
 | FDE | `projects`, `principles` | Project diagrams are data, drawn by `diagram()` using the icon set in `KINDS`. |
-| Arch | `caseStudies`, `planned` (upcoming studies), `decisions`, `principles` | Each case study's `file` is a Markdown path inside `arch-portfolio` (no longer linked from the site). |
+| Arch | `caseStudies`, `planned` (upcoming studies), `decisions`, `principles` | Each case study's and ADR's `file` is the Markdown file the document viewer opens. |
 
 Page copy that is not in a data array (hero text, the About page bio, credentials,
 the toolkit list) is written inline in the matching `renderHome()` / `renderAbout()`
@@ -198,10 +201,13 @@ their source repos.
 What it does:
 
 1. Checks out this repo and the `main` branch of each source repo. The source repos
-   are private, so this uses the `PORTFOLIO_SOURCE_TOKEN` secret (see below).
-2. Copies `index.html`, `app.js` and `styles.css` from `tpm-portfolio` into `tpm/`.
+   `tpm-portfolio` and `arch-portfolio` are private, so this uses the
+   `PORTFOLIO_SOURCE_TOKEN` secret (see below).
+2. Copies `index.html`, `app.js` and `styles.css` from `tpm-portfolio` into `tpm/`, and
+   mirrors its `artifacts/` folder into `tpm/artifacts/`.
 3. Mirrors `fde-portfolio/site/` into `fde/` and `arch-portfolio/site/` into `arch/`
-   with `rsync --delete`, so files removed in the source are removed here too.
+   with `rsync --delete`, so files removed in the source are removed here too. Then
+   mirrors `arch-portfolio/case-studies/` and `decisions/` into `arch/`.
    Dotfiles are skipped. If a source has no `site/` folder, that portfolio is left as is.
 4. If something changed, creates the commit through the GitHub API as
    `github-actions[bot]` ("Sync portfolios from source repos") and moves `main` to it.
@@ -214,9 +220,9 @@ workflows are never touched by it.
 
 ### The `PORTFOLIO_SOURCE_TOKEN` secret
 
-`tpm-portfolio`, `fde-portfolio` and `arch-portfolio` are private, and the workflow's
-built-in token can only read this repo. The sync therefore reads them with a
-fine-grained personal access token:
+`tpm-portfolio` and `arch-portfolio` are private (`fde-portfolio` stays public so its
+code can be read and run), and the workflow's built-in token can only read this repo.
+The sync therefore reads the source repos with a fine-grained personal access token:
 
 1. GitHub → Settings → Developer settings → Fine-grained tokens → **Generate new token**.
 2. Repository access: **Only select repositories** → the three source repos.
@@ -227,8 +233,15 @@ fine-grained personal access token:
 When the token expires, the sync fails at its checkout step. Generate a new one and
 update the secret.
 
-The portfolio sites no longer link into the source repos, because visitors cannot
-open private repos. Keep it that way when adding content.
+### Showing documents from private repos
+
+Visitors cannot open the private repos, so the TPM and Arch sites never link to them.
+Their templates, write-ups and ADRs are copied here by the sync and rendered by a small
+Markdown viewer in each `app.js` at `#/doc/<path>.md` (headings, lists, tables, quotes
+and code; Mermaid blocks show as labelled source). To publish a new document, add the
+Markdown file in the source repo's `artifacts/`, `case-studies/` or `decisions/` folder
+and point a link at `#/doc/<folder>/<file>.md`. The FDE site still links to its public
+repo for code.
 
 **To add a fourth portfolio:** add a checkout step and a copy step for the new source
 repo in the workflow, add its folder to the `mkdir` and `git add` lines, then add a card
