@@ -2,6 +2,8 @@
 #   tpm-portfolio: index.html, app.js, styles.css  -> tpm/
 #   fde-portfolio: site/                           -> fde/
 #   arch-portfolio: site/                          -> arch/ (draft)
+# The source repos are private, so checkout needs the PORTFOLIO_SOURCE_TOKEN secret:
+# a fine-grained token with read-only "Contents" access to those three repos.
 # Runs hourly, on demand (Actions tab -> Run workflow), and immediately when a
 # source repo sends a "portfolio-updated" repository_dispatch event.
 name: Sync portfolios
@@ -31,6 +33,7 @@ jobs:
         with:
           repository: blpatnaik31/tpm-portfolio
           ref: main
+          token: ${{ secrets.PORTFOLIO_SOURCE_TOKEN || github.token }}
           path: _src/tpm
 
       - name: Check out fde-portfolio
@@ -38,6 +41,7 @@ jobs:
         with:
           repository: blpatnaik31/fde-portfolio
           ref: main
+          token: ${{ secrets.PORTFOLIO_SOURCE_TOKEN || github.token }}
           path: _src/fde
 
       - name: Check out arch-portfolio
@@ -45,6 +49,7 @@ jobs:
         with:
           repository: blpatnaik31/arch-portfolio
           ref: main
+          token: ${{ secrets.PORTFOLIO_SOURCE_TOKEN || github.token }}
           path: _src/arch
 
       - name: Copy site files

@@ -46,9 +46,9 @@ exactly what GitHub Pages serves.
 | `index.html` | this repo | **Yes** |
 | `README.md`, `.nojekyll` | this repo | **Yes** |
 | `CLAUDE.md`, `.github/workflows/*` | this repo | **Yes** |
-| `tpm/*` | [`blpatnaik31/tpm-portfolio`](https://github.com/blpatnaik31/tpm-portfolio) (repo root: `index.html`, `app.js`, `styles.css`) | No, edit the source repo |
-| `fde/*` | [`blpatnaik31/fde-portfolio`](https://github.com/blpatnaik31/fde-portfolio) (`site/` folder) | No, edit the source repo |
-| `arch/*` | [`blpatnaik31/arch-portfolio`](https://github.com/blpatnaik31/arch-portfolio) (`site/` folder) | No, edit the source repo |
+| `tpm/*` | `blpatnaik31/tpm-portfolio`, private (repo root: `index.html`, `app.js`, `styles.css`) | No, edit the source repo |
+| `fde/*` | `blpatnaik31/fde-portfolio`, private (`site/` folder) | No, edit the source repo |
+| `arch/*` | `blpatnaik31/arch-portfolio`, private (`site/` folder) | No, edit the source repo |
 
 ### Public URLs
 
@@ -81,9 +81,9 @@ and adds a small `<style>` block of its own for the chooser cards.
 
 | Portfolio | Data to edit | Notes |
 | --- | --- | --- |
-| TPM | `caseStudies` (case studies), `artifacts` (delivery templates), `skillRows` (About page skills matrix) | Each case study's `visual` key selects a hand-built diagram in `visualFor()`. Each artifact's `source` is a path inside `tpm-portfolio`. |
-| FDE | `projects`, `principles`, `REPO` (base link to the source repo) | Project diagrams are data, drawn by `diagram()` using the icon set in `KINDS`. |
-| Arch | `caseStudies`, `planned` (upcoming studies), `decisions`, `principles`, `REPO` | Each case study's `file` is a Markdown path inside `arch-portfolio`. |
+| TPM | `caseStudies` (case studies), `artifacts` (delivery templates), `skillRows` (About page skills matrix) | Each case study's `visual` key selects a hand-built diagram in `visualFor()`. Each artifact's `source` is a path inside `tpm-portfolio` (no longer linked from the site). |
+| FDE | `projects`, `principles` | Project diagrams are data, drawn by `diagram()` using the icon set in `KINDS`. |
+| Arch | `caseStudies`, `planned` (upcoming studies), `decisions`, `principles` | Each case study's `file` is a Markdown path inside `arch-portfolio` (no longer linked from the site). |
 
 Page copy that is not in a data array (hero text, the About page bio, credentials,
 the toolkit list) is written inline in the matching `renderHome()` / `renderAbout()`
@@ -197,7 +197,8 @@ their source repos.
 
 What it does:
 
-1. Checks out this repo and the `main` branch of each source repo.
+1. Checks out this repo and the `main` branch of each source repo. The source repos
+   are private, so this uses the `PORTFOLIO_SOURCE_TOKEN` secret (see below).
 2. Copies `index.html`, `app.js` and `styles.css` from `tpm-portfolio` into `tpm/`.
 3. Mirrors `fde-portfolio/site/` into `fde/` and `arch-portfolio/site/` into `arch/`
    with `rsync --delete`, so files removed in the source are removed here too.
@@ -210,6 +211,24 @@ What it does:
 
 It only stages `tpm/`, `fde/` and `arch/`, so the landing page, this README and the
 workflows are never touched by it.
+
+### The `PORTFOLIO_SOURCE_TOKEN` secret
+
+`tpm-portfolio`, `fde-portfolio` and `arch-portfolio` are private, and the workflow's
+built-in token can only read this repo. The sync therefore reads them with a
+fine-grained personal access token:
+
+1. GitHub → Settings → Developer settings → Fine-grained tokens → **Generate new token**.
+2. Repository access: **Only select repositories** → the three source repos.
+3. Permissions: **Contents: Read-only** (Metadata: Read-only is added automatically).
+4. In this repo: Settings → Secrets and variables → Actions → **New repository
+   secret**, named `PORTFOLIO_SOURCE_TOKEN`.
+
+When the token expires, the sync fails at its checkout step. Generate a new one and
+update the secret.
+
+The portfolio sites no longer link into the source repos, because visitors cannot
+open private repos. Keep it that way when adding content.
 
 **To add a fourth portfolio:** add a checkout step and a copy step for the new source
 repo in the workflow, add its folder to the `mkdir` and `git add` lines, then add a card
