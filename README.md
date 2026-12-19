@@ -20,9 +20,11 @@ exactly what GitHub Pages serves.
 .
 ├── index.html                       Landing page ("chooser") linking to the portfolios
 ├── .nojekyll                        Tells GitHub Pages to serve files as-is (no Jekyll)
+├── CLAUDE.md                        Rules for AI coding sessions (never edit tpm/, fde/, arch/)
 ├── .github/
 │   └── workflows/
-│       └── sync-portfolios.yml      Hourly job that copies the three portfolios in
+│       ├── sync-portfolios.yml      Hourly job that copies the three portfolios in
+│       └── guard-synced-folders.yml Fails any PR or push that hand-edits tpm/, fde/, arch/
 ├── tpm/                             Portfolio 01, Technical Program Management   (SYNCED)
 │   ├── index.html                   Page shell: header, nav, footer, empty <main>
 │   ├── app.js                       All content + hash router that renders each page
@@ -43,7 +45,7 @@ exactly what GitHub Pages serves.
 | --- | --- | --- |
 | `index.html` | this repo | **Yes** |
 | `README.md`, `.nojekyll` | this repo | **Yes** |
-| `.github/workflows/sync-portfolios.yml` | this repo | **Yes** |
+| `CLAUDE.md`, `.github/workflows/*` | this repo | **Yes** |
 | `tpm/*` | [`blpatnaik31/tpm-portfolio`](https://github.com/blpatnaik31/tpm-portfolio) (repo root: `index.html`, `app.js`, `styles.css`) | No, edit the source repo |
 | `fde/*` | [`blpatnaik31/fde-portfolio`](https://github.com/blpatnaik31/fde-portfolio) (`site/` folder) | No, edit the source repo |
 | `arch/*` | [`blpatnaik31/arch-portfolio`](https://github.com/blpatnaik31/arch-portfolio) (`site/` folder) | No, edit the source repo |
@@ -125,9 +127,27 @@ Common edits:
   (`--accent`, `--ink-muted`, …). The three `styles.css` files are the same apart from
   accent colors, so copy a shared fix to all three source repos.
 
-> **Hot fix directly in this repo?** It is possible, but the next sync will undo it
-> unless the same change is also in the source repo. Change the source repo first, or
-> both at once.
+> **No hot fixes here.** `tpm/`, `fde/` and `arch/` are locked: the guard check fails
+> any PR that touches them, and the next sync would undo the edit anyway. Fix the
+> source repo and run the sync by hand if it is urgent.
+
+### Protecting the synced folders
+
+`guard-synced-folders.yml` runs on every pull request and on pushes to `main`:
+
+- **Pull request** that changes anything under `tpm/`, `fde/` or `arch/`: the
+  **Guard synced folders** check fails, with a message pointing at the source repo.
+- **Push to `main`** that changes those folders from anyone except
+  `github-actions[bot]` (the sync): the run fails, so GitHub emails the pusher.
+
+A workflow can flag a direct push but cannot stop it. To make the lock hard, add the
+check to the repo's ruleset (Settings → Rules → Rulesets → the `main` ruleset):
+
+1. Turn on **Require status checks to pass** and add **Guard synced folders**.
+2. Under **Bypass list**, add **GitHub Actions** (the sync bot pushes straight to `main`).
+
+The sync commits through the GitHub API so its commits are signed, which the existing
+"Require signed commits" rule needs.
 
 ---
 
@@ -182,11 +202,14 @@ What it does:
 3. Mirrors `fde-portfolio/site/` into `fde/` and `arch-portfolio/site/` into `arch/`
    with `rsync --delete`, so files removed in the source are removed here too.
    Dotfiles are skipped. If a source has no `site/` folder, that portfolio is left as is.
-4. Commits as `github-actions[bot]` with the message "Sync portfolios from source
-   repos" and pushes, but only if something changed.
+4. If something changed, creates the commit through the GitHub API as
+   `github-actions[bot]` ("Sync portfolios from source repos") and moves `main` to it.
+   Going through the API means GitHub signs the commit, which the repository's
+   "Require signed commits" rule needs. A plain `git push` from the runner would be
+   rejected.
 
 It only stages `tpm/`, `fde/` and `arch/`, so the landing page, this README and the
-workflow are never touched by it.
+workflows are never touched by it.
 
 **To add a fourth portfolio:** add a checkout step and a copy step for the new source
 repo in the workflow, add its folder to the `mkdir` and `git add` lines, then add a card
