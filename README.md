@@ -1,0 +1,216 @@
+# blpatnaik31.github.io
+
+The GitHub Pages site for Lokapati Bhogela's portfolios, live at
+**https://blpatnaik31.github.io/**.
+
+It is a plain static site: hand-written HTML, CSS and vanilla JavaScript. There is
+no framework, no package manager and no build step. What is in this repository is
+exactly what GitHub Pages serves.
+
+> **Read this first:** the `tpm/`, `fde/` and `arch/` folders are **copies** that a
+> workflow pulls from three other repositories every hour. Edit those portfolios in
+> their source repos, not here, or your change will be overwritten.
+> See [Where to make a change](#where-to-make-a-change).
+
+---
+
+## Repository map
+
+```
+.
+├── index.html                       Landing page ("chooser") linking to the portfolios
+├── .nojekyll                        Tells GitHub Pages to serve files as-is (no Jekyll)
+├── .github/
+│   └── workflows/
+│       └── sync-portfolios.yml      Hourly job that copies the three portfolios in
+├── tpm/                             Portfolio 01, Technical Program Management   (SYNCED)
+│   ├── index.html                   Page shell: header, nav, footer, empty <main>
+│   ├── app.js                       All content + hash router that renders each page
+│   └── styles.css                   Shared design system (teal accent)
+├── fde/                             Portfolio 02, Forward-Deployed Engineering   (SYNCED)
+│   ├── index.html
+│   ├── app.js
+│   ├── styles.css                   Same design system, violet accent
+│   └── fde.css                      FDE-only extras (flow diagrams, code blocks, eval tables)
+└── arch/                            Portfolio 03, Solution & AI Architecture (DRAFT, SYNCED)
+    ├── index.html
+    ├── app.js
+    ├── styles.css                   Same design system, violet accent
+    └── arch.css                     Architecture-only extras
+```
+
+| Path | Owned by | Edit here? |
+| --- | --- | --- |
+| `index.html` | this repo | **Yes** |
+| `README.md`, `.nojekyll` | this repo | **Yes** |
+| `.github/workflows/sync-portfolios.yml` | this repo | **Yes** |
+| `tpm/*` | [`blpatnaik31/tpm-portfolio`](https://github.com/blpatnaik31/tpm-portfolio) (repo root: `index.html`, `app.js`, `styles.css`) | No, edit the source repo |
+| `fde/*` | [`blpatnaik31/fde-portfolio`](https://github.com/blpatnaik31/fde-portfolio) (`site/` folder) | No, edit the source repo |
+| `arch/*` | [`blpatnaik31/arch-portfolio`](https://github.com/blpatnaik31/arch-portfolio) (`site/` folder) | No, edit the source repo |
+
+### Public URLs
+
+| URL | Serves |
+| --- | --- |
+| `/` | `index.html` (landing page) |
+| `/tpm/` | TPM portfolio. Pages: `#/`, `#/work`, `#/work/<slug>`, `#/artifacts`, `#/artifacts/<slug>`, `#/about` |
+| `/fde/` | FDE portfolio. Pages: `#/`, `#/projects`, `#/projects/<slug>`, `#/principles`, `#/about` |
+| `/arch/` | Architecture portfolio (draft). Pages: `#/`, `#/case-studies`, `#/case-studies/<slug>`, `#/decisions`, `#/principles`, `#/about` |
+
+---
+
+## How the pages work
+
+Each portfolio is a tiny single-page app:
+
+1. `index.html` holds only the shell: `<head>` meta tags, the header and nav, an empty
+   `<main id="main-content">`, and the footer. Then it loads `app.js`.
+2. `app.js` starts with **data arrays** (the content), then a set of `render…()`
+   functions that turn that data into HTML strings, then a `render()` router that
+   reads `window.location.hash` and picks the right page.
+3. Links between pages are hash links such as `#/work/baxter-senior-tpm`, so the site
+   works on GitHub Pages with no server-side routing.
+4. An unknown hash falls through to `renderNotFound()`, the in-page 404.
+
+The landing page `index.html` is standalone. It reuses `tpm/styles.css` for its look
+and adds a small `<style>` block of its own for the chooser cards.
+
+### Where the content lives in each `app.js`
+
+| Portfolio | Data to edit | Notes |
+| --- | --- | --- |
+| TPM | `caseStudies` (case studies), `artifacts` (delivery templates), `skillRows` (About page skills matrix) | Each case study's `visual` key selects a hand-built diagram in `visualFor()`. Each artifact's `source` is a path inside `tpm-portfolio`. |
+| FDE | `projects`, `principles`, `REPO` (base link to the source repo) | Project diagrams are data, drawn by `diagram()` using the icon set in `KINDS`. |
+| Arch | `caseStudies`, `planned` (upcoming studies), `decisions`, `principles`, `REPO` | Each case study's `file` is a Markdown path inside `arch-portfolio`. |
+
+Page copy that is not in a data array (hero text, the About page bio, credentials,
+the toolkit list) is written inline in the matching `renderHome()` / `renderAbout()`
+function. Header, nav and footer text are in that portfolio's `index.html`.
+
+---
+
+## Where to make a change
+
+### Landing page (this repo)
+
+Edit `index.html` at the root.
+
+- **Add a portfolio card:** copy one `<a class="work-card">…</a>` block inside
+  `.work-grid` and point its `href` at the new folder (for example `newfolder/`).
+- **Mark a card as a draft:** add the `draft` class and a
+  `<span class="draft-tag">Draft</span>` inside `.card-index`, as the Arch card does.
+- **Contact links:** the `.chooser-links` block at the bottom.
+- The heading still reads "Two portfolios" on purpose, because the third one is a draft.
+  Change it when the architecture portfolio goes public.
+
+### A portfolio's content (source repos)
+
+1. Open the source repo from the table above and edit the same file there
+   (`tpm-portfolio/app.js`, `fde-portfolio/site/app.js`, `arch-portfolio/site/app.js`, …).
+2. Merge to that repo's `main` branch.
+3. The change reaches this site on the next hourly sync, or sooner if you run the
+   sync by hand (see [Deployment](#deployment)).
+
+Common edits:
+
+- **Add a case study or project:** copy an existing object in the data array, give it
+  a new unique `slug` (it becomes the URL), and update the fields. Cards, detail pages
+  and the "more" sidebars all pick it up automatically.
+- **Change a bio or headline:** search `app.js` for the sentence. Most hero and About
+  copy is in `renderHome()` and `renderAbout()`.
+- **Change the name, nav or footer:** edit that portfolio's `index.html`. The display
+  name appears in `<title>`, the meta and `og:` tags, the wordmark and the footer, so
+  search for it and change every copy (also the root `index.html` here).
+- **Change colors or spacing:** CSS custom properties sit at the top of `styles.css`
+  (`--accent`, `--ink-muted`, …). The three `styles.css` files are the same apart from
+  accent colors, so copy a shared fix to all three source repos.
+
+> **Hot fix directly in this repo?** It is possible, but the next sync will undo it
+> unless the same change is also in the source repo. Change the source repo first, or
+> both at once.
+
+---
+
+## Preview locally
+
+There is nothing to install or build. Serve the repository root with any static file
+server, then open it in a browser:
+
+```bash
+# from the repository root
+python3 -m http.server 8000
+# open http://localhost:8000/        landing page
+#      http://localhost:8000/tpm/    TPM portfolio
+#      http://localhost:8000/fde/    FDE portfolio
+#      http://localhost:8000/arch/   Architecture portfolio
+```
+
+Use a server rather than opening `index.html` straight from disk: the landing page
+loads `tpm/styles.css` by relative path and each portfolio loads its own scripts.
+
+Before you merge, check that:
+
+- every nav link on each portfolio opens a page, not the 404 screen;
+- the browser console shows no errors;
+- the layout holds at phone width (about 375px) as well as desktop.
+
+---
+
+## Deployment
+
+### GitHub Pages
+
+The site deploys from this repository's default branch (`main`) through GitHub Pages.
+Any commit that lands on `main` (a merged pull request or a sync commit) is live within
+a minute or two. `.nojekyll` makes Pages serve the files exactly as committed.
+
+### The sync workflow
+
+`.github/workflows/sync-portfolios.yml` keeps `tpm/`, `fde/` and `arch/` in step with
+their source repos.
+
+| Trigger | When |
+| --- | --- |
+| `schedule` | Every hour, at 23 minutes past |
+| `workflow_dispatch` | By hand: **Actions → Sync portfolios → Run workflow** |
+| `repository_dispatch` (`portfolio-updated`) | When a source repo sends that event, for an immediate sync |
+
+What it does:
+
+1. Checks out this repo and the `main` branch of each source repo.
+2. Copies `index.html`, `app.js` and `styles.css` from `tpm-portfolio` into `tpm/`.
+3. Mirrors `fde-portfolio/site/` into `fde/` and `arch-portfolio/site/` into `arch/`
+   with `rsync --delete`, so files removed in the source are removed here too.
+   Dotfiles are skipped. If a source has no `site/` folder, that portfolio is left as is.
+4. Commits as `github-actions[bot]` with the message "Sync portfolios from source
+   repos" and pushes, but only if something changed.
+
+It only stages `tpm/`, `fde/` and `arch/`, so the landing page, this README and the
+workflow are never touched by it.
+
+**To add a fourth portfolio:** add a checkout step and a copy step for the new source
+repo in the workflow, add its folder to the `mkdir` and `git add` lines, then add a card
+for it on the landing page.
+
+To trigger a sync from a source repo right after it changes, that repo can send:
+
+```bash
+gh api repos/blpatnaik31/blpatnaik31.github.io/dispatches \
+  -f event_type=portfolio-updated
+```
+
+(the token needs write access to this repository).
+
+---
+
+## Conventions
+
+- Keep it dependency-free: no frameworks, bundlers or CDNs. Everything should keep
+  working from a plain static server.
+- Keep the folder layout and URLs (`/tpm/`, `/fde/`, `/arch/`) stable. They are shared
+  on resumes and LinkedIn.
+- Content strings in `app.js` are dropped straight into the page as HTML, so a stray
+  `<` in copy will break markup. Write `&lt;` instead (or wrap code in the `code()`
+  helper in FDE and Arch, which escapes it for you).
+- Work on a branch and open a pull request into `main`. Avoid pushing straight to
+  `main`, because that publishes immediately.
