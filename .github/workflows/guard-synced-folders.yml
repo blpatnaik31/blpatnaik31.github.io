@@ -1,0 +1,65 @@
+# Blocks hand edits to tpm/, fde/ and arch/.
+# Those folders are copies that sync-portfolios.yml pulls from the source repos
+# (tpm-portfolio, fde-portfolio, arch-portfolio). Edit the source repo instead.
+#
+# - On a pull request: fails if the PR changes any file under tpm/, fde/ or arch/.
+# - On a push to main: fails if someone other than the sync bot changed them,
+#   so a direct push is flagged right away (GitHub emails the pusher).
+# To make this a hard block, add "Guard synced folders" as a required status
+# check on main (see README.md, "Protecting the synced folders").
+name: Guard synced folders
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+    paths: ["tpm/**", "fde/**", "arch/**"]
+
+permissions:
+  contents: read
+
+jobs:
+  guard:
+    name: Guard synced folders
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Check for changes to synced folders
+        env:
+          EVENT: ${{ github.event_name }}
+          ACTOR: ${{ github.actor }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          BEFORE_SHA: ${{ github.event.before }}
+        run: |
+          set -euo pipefail
+          if [ "$EVENT" = "pull_request" ]; then
+            range="$BASE_SHA...HEAD"
+          else
+            if [ "$ACTOR" = "github-actions[bot]" ]; then
+              echo "Change came from the sync workflow. Allowed."
+              exit 0
+            fi
+            if [ -z "$BEFORE_SHA" ] || [ "$BEFORE_SHA" = "0000000000000000000000000000000000000000" ]; then
+              range="HEAD~1..HEAD"
+            else
+              range="$BEFORE_SHA..HEAD"
+            fi
+          fi
+          changed=$(git diff --name-only "$range" -- tpm fde arch)
+          if [ -z "$changed" ]; then
+            echo "No changes to tpm/, fde/ or arch/."
+            exit 0
+          fi
+          echo "::error::tpm/, fde/ and arch/ are synced from their source repos and must not be edited here."
+          echo "Changed files:"
+          echo "$changed"
+          echo
+          echo "Make the change in the source repo instead:"
+          echo "  tpm/  -> https://github.com/blpatnaik31/tpm-portfolio (repo root)"
+          echo "  fde/  -> https://github.com/blpatnaik31/fde-portfolio (site/)"
+          echo "  arch/ -> https://github.com/blpatnaik31/arch-portfolio (site/)"
+          echo "The hourly sync copies it here."
+          exit 1

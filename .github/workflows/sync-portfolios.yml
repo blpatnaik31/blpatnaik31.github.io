@@ -1,7 +1,11 @@
 # Copies the portfolio sites from their source repos into this Pages repo.
-#   tpm-portfolio: index.html, app.js, styles.css  -> tpm/
-#   fde-portfolio: site/                           -> fde/
-#   arch-portfolio: site/                          -> arch/ (draft)
+#   tpm-portfolio: index.html, app.js, styles.css, artifacts/  -> tpm/
+#   fde-portfolio: site/                                       -> fde/
+#   arch-portfolio: site/, case-studies/, decisions/           -> arch/ (draft)
+# The Markdown folders are copied so the sites can show them in their document
+# viewer (#/doc/...), because the tpm and arch repos are private.
+# tpm-portfolio and arch-portfolio are private, so checkout needs the PORTFOLIO_SOURCE_TOKEN secret:
+# a fine-grained token with read-only "Contents" access to the source repos.
 # Runs hourly, on demand (Actions tab -> Run workflow), and immediately when a
 # source repo sends a "portfolio-updated" repository_dispatch event.
 name: Sync portfolios
@@ -31,6 +35,7 @@ jobs:
         with:
           repository: blpatnaik31/tpm-portfolio
           ref: main
+          token: ${{ secrets.PORTFOLIO_SOURCE_TOKEN || github.token }}
           path: _src/tpm
 
       - name: Check out fde-portfolio
@@ -38,6 +43,7 @@ jobs:
         with:
           repository: blpatnaik31/fde-portfolio
           ref: main
+          token: ${{ secrets.PORTFOLIO_SOURCE_TOKEN || github.token }}
           path: _src/fde
 
       - name: Check out arch-portfolio
@@ -45,6 +51,7 @@ jobs:
         with:
           repository: blpatnaik31/arch-portfolio
           ref: main
+          token: ${{ secrets.PORTFOLIO_SOURCE_TOKEN || github.token }}
           path: _src/arch
 
       - name: Copy site files
@@ -54,6 +61,9 @@ jobs:
           for f in index.html app.js styles.css; do
             cp "_src/tpm/$f" "tpm/$f"
           done
+          if [ -d _src/tpm/artifacts ]; then
+            rsync -a --delete --exclude '.*' _src/tpm/artifacts/ tpm/artifacts/
+          fi
           if [ -d _src/fde/site ]; then
             rsync -a --delete --exclude '.*' _src/fde/site/ fde/
           else
@@ -61,12 +71,24 @@ jobs:
           fi
           if [ -d _src/arch/site ]; then
             rsync -a --delete --exclude '.*' _src/arch/site/ arch/
+            for d in case-studies decisions; do
+              if [ -d "_src/arch/$d" ]; then
+                rsync -a --delete --exclude '.*' "_src/arch/$d/" "arch/$d/"
+              fi
+            done
           else
             echo "arch-portfolio has no site/ folder yet; leaving arch/ unchanged"
           fi
           rm -rf _src
 
+      # Commits through the GitHub API instead of `git push`, so GitHub signs the
+      # commit as github-actions[bot]. The repo's ruleset requires signed commits,
+      # which a plain `git commit` from the runner would fail.
       - name: Commit and push if changed
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          BRANCH: ${{ github.ref_name }}
         run: |
           set -euo pipefail
           git add -A tpm fde arch
@@ -74,7 +96,24 @@ jobs:
             echo "Live site already matches the source repos."
             exit 0
           fi
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "Sync portfolios from source repos"
-          git push
+          parent=$(git rev-parse HEAD)
+          base_tree=$(git rev-parse "HEAD^{tree}")
+          entries=/tmp/entries.jsonl
+          : > "$entries"
+          while IFS=$'\t' read -r status path; do
+            if [ "$status" = "D" ]; then
+              jq -nc --arg p "$path" '{path:$p,mode:"100644",type:"blob",sha:null}' >> "$entries"
+            else
+              mode=$(git ls-files -s -- "$path" | cut -d' ' -f1)
+              base64 -w0 "$path" | jq -Rs '{content:.,encoding:"base64"}' > /tmp/blob.json
+              sha=$(gh api "repos/$REPO/git/blobs" --input /tmp/blob.json --jq .sha)
+              jq -nc --arg p "$path" --arg m "$mode" --arg s "$sha" '{path:$p,mode:$m,type:"blob",sha:$s}' >> "$entries"
+            fi
+          done < <(git diff --cached --name-status --no-renames)
+          jq -s --arg b "$base_tree" '{base_tree:$b,tree:.}' "$entries" > /tmp/tree.json
+          tree=$(gh api "repos/$REPO/git/trees" --input /tmp/tree.json --jq .sha)
+          jq -n --arg t "$tree" --arg p "$parent" \
+            '{message:"Sync portfolios from source repos",tree:$t,parents:[$p]}' > /tmp/commit.json
+          commit=$(gh api "repos/$REPO/git/commits" --input /tmp/commit.json --jq .sha)
+          gh api -X PATCH "repos/$REPO/git/refs/heads/$BRANCH" -f sha="$commit" --silent
+          echo "Pushed signed sync commit $commit"
