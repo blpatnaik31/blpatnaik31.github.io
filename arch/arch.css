@@ -204,3 +204,16 @@ body {
 }
 .draft-banner strong { margin-right: 0.35rem; }
 .draft-banner a { color: inherit; text-decoration: underline; }
+
+/* Document viewer (#/doc/...): Markdown templates and write-ups rendered in the site */
+.doc-body h2 { margin: 2.4rem 0 0.9rem; font-size: 1.6rem; }
+.doc-body h3, .doc-body h4 { margin: 1.8rem 0 0.7rem; font-size: 1.15rem; }
+.doc-body p, .doc-body li { color: var(--ink-muted); }
+.doc-body ul, .doc-body ol { margin: 0 0 1.2rem; padding-left: 1.3rem; }
+.doc-body li + li { margin-top: 0.4rem; }
+.doc-body blockquote { margin: 1.2rem 0; padding: 0.9rem 1.1rem; border-left: 3px solid var(--accent); background: rgba(255, 255, 255, 0.03); color: var(--ink-muted); }
+.doc-body hr { margin: 2rem 0; border: 0; border-top: 1px solid var(--line); }
+.doc-body code { font: 0.85em ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+.doc-body .skills-table-wrap { margin: 1.2rem 0; }
+.doc-body .skills-table { min-width: 0; }
+.doc-body .side-label { margin-top: 1.2rem; }

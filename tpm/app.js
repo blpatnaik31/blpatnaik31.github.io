@@ -116,6 +116,41 @@ const caseStudies = [
     scopeNote: "This engagement is presented on confirmed scope and architectural ownership. Before/after metrics for latency, data quality, incidents, adoption, and deployment reliability were not formally tracked during the tenure, so no percentages are estimated.",
     why: "The combination of surgical device data, EHR interoperability, IAM/security architecture, and edge deployment in one role is a rare mix for medtech and digital-health employers.",
   },
+  {
+    slug: "ai-catalog-platform-delivery",
+    number: "05",
+    company: "AI-driven catalog platform",
+    role: "Product Owner / Solution Architect",
+    period: "Jun 2026 – present",
+    scope: "AI-platform pod · cross-pod program work",
+    title: "A delivery operating model for a new AI-platform pod",
+    summary: "Discovery, a 16-sprint weekly cadence, gated decisions, a telemetry-grounded backlog and a human-approved path to production for a newly formed pod on a commerce/marketplace SaaS platform.",
+    headline: "16 sprints · 2 pods",
+    tags: ["AI platform", "Agile delivery", "Decision governance", "Program operations"],
+    filters: ["AI platform"],
+    problem: "A newly formed backend AI-platform pod had to deliver on an AI-driven catalog engine without a shared understanding of the runtime pipeline, a delivery cadence, a backlog tied to production signal, or a way to settle contested technical decisions. Across the engagement, milestone completion was disputed in leadership reporting, a new frontend pod depended on a few experts, and marketplace onboarding needed category-mapping validation before enablement work could be built.",
+    stakeholders: "Engineering (the AI-platform pod, later the frontend pod), engineering leads for gated decisions, leadership for sprint-goal and milestone reporting, cross-pod program stakeholders, and marketplace onboarding teams.",
+    approach: [
+      "Turned architecture deep-dives into about 15 referenced Phase-0 discovery artifacts, including a verified pipeline reference and a pod-split analysis.",
+      "Ran a weekly plan → status → retro cadence for 16 consecutive sprints, with Done-When goals and honest committed-vs-completed reporting.",
+      "Ran a lead-gated decision register and wrote 3 decision records on contested AI-validation trade-offs.",
+      "Grounded backlog sizing in live production telemetry and broke an umbrella epic into 10 ready-to-build stories.",
+      "Produced 8+ category-mapping validation packets covering hundreds of SKUs, and refined about 19 enablement stories to Definition of Ready.",
+      "Built a reproducible milestone-attribution method that resolved a disputed delivery date in leadership reporting.",
+      "Stood up a second, frontend pod with an ownership roadmap, an expert-dependence risk log and a capacity plan.",
+      "Designed a two-pass operating model separating automated fix verification from human-approved production re-drive.",
+    ],
+    artifacts: ["Discovery and onboarding pack", "16 sprints of plans, status and retros", "Decision register and records", "Telemetry-grounded backlog", "Category-mapping validation packets", "Milestone attribution analyses", "Pod ownership roadmap and risk log", "19+ reusable workflow tools"],
+    outcomes: [
+      ["16", "sprints planned and reported on a weekly cadence"],
+      ["~15", "discovery artifacts orienting a new pod"],
+      ["10", "ready-to-build stories from one umbrella epic"],
+      ["8+", "validation packets covering hundreds of SKUs"],
+    ],
+    scopeNote: "The engagement is ongoing, and before/after measures such as cycle time or predictability weren't baselined when the work started. Counts are from documented work; no percentages are estimated.",
+    visual: "ai-operating-model",
+    why: "Program management on an AI platform where many decisions are contested by default: what counts as fixed, which metric to trust, and when automation can touch production. The common thread is making things checkable: verified references, telemetry instead of estimates, a decision register, a reproducible attribution method, and a human gate where automation meets production. The architecture behind the repair model is in the companion <a href=\"https://blpatnaik31.github.io/arch/\">architecture portfolio</a>.",
+  },
 ];
 
 const artifacts = [
@@ -185,7 +220,7 @@ function tagList(tags) {
 function caseCard(item) {
   return `<a class="work-card" href="#/work/${item.slug}" data-case-card data-tags="${item.filters.join("|")}">
     <div class="card-top">
-      <span class="card-index">${item.number} / 04</span>
+      <span class="card-index">${item.number} / ${String(caseStudies.length).padStart(2, "0")}</span>
       <h3>${item.title}</h3>
       <span class="card-company">${item.company} · ${item.role}</span>
     </div>
@@ -217,7 +252,7 @@ function renderHome() {
   </div></section>
   <section class="section"><div class="container">${metrics()}</div></section>
   <section class="section"><div class="container">
-    <div class="section-heading"><div><span class="eyebrow">Selected work</span><h2>Proof of ownership, not just participation.</h2></div><p>Four engagements across post-M&A integration, regulated migration, cloud modernization, and healthcare interoperability.</p></div>
+    <div class="section-heading"><div><span class="eyebrow">Selected work</span><h2>Proof of ownership, not just participation.</h2></div><p>Five engagements across post-M&A integration, regulated migration, cloud modernization, healthcare interoperability, and AI-platform delivery.</p></div>
     <div class="work-grid">${caseStudies.map(caseCard).join("")}</div>
     <div class="button-row"><a class="button" href="#/work">View all case studies <span aria-hidden="true">→</span></a></div>
   </div></section>
@@ -238,8 +273,8 @@ function renderHome() {
 }
 
 function renderWork() {
-  main.innerHTML = `<section class="page-hero"><div class="container"><span class="eyebrow">Selected work</span><h1>Programs with real constraints and measurable stakes.</h1><p class="lede">A portfolio of delivery ownership across regulated healthcare, medtech interoperability, ERP transformation, and global rollout.</p></div></section>
-  <section class="section"><div class="container"><div class="filter-row" aria-label="Filter case studies"><button class="filter-button" type="button" aria-pressed="true" data-filter="All">All work</button>${["Regulated delivery", "Interoperability", "Cloud / AWS", "ERP / JDE"].map((filter) => `<button class="filter-button" type="button" aria-pressed="false" data-filter="${filter}">${filter}</button>`).join("")}</div><div class="work-grid">${caseStudies.map(caseCard).join("")}</div></div></section>`;
+  main.innerHTML = `<section class="page-hero"><div class="container"><span class="eyebrow">Selected work</span><h1>Programs with real constraints and measurable stakes.</h1><p class="lede">A portfolio of delivery ownership across regulated healthcare, medtech interoperability, ERP transformation, global rollout, and AI-platform delivery.</p></div></section>
+  <section class="section"><div class="container"><div class="filter-row" aria-label="Filter case studies"><button class="filter-button" type="button" aria-pressed="true" data-filter="All">All work</button>${["Regulated delivery", "Interoperability", "Cloud / AWS", "ERP / JDE", "AI platform"].map((filter) => `<button class="filter-button" type="button" aria-pressed="false" data-filter="${filter}">${filter}</button>`).join("")}</div><div class="work-grid">${caseStudies.map(caseCard).join("")}</div></div></section>`;
   document.querySelectorAll("[data-filter]").forEach((button) => button.addEventListener("click", () => {
     const filter = button.dataset.filter;
     document.querySelectorAll("[data-filter]").forEach((item) => item.setAttribute("aria-pressed", item === button ? "true" : "false"));
@@ -255,6 +290,7 @@ function renderArtifacts() {
 }
 
 function visualFor(item) {
+  if (item.visual === "ai-operating-model") return `<figure class="visual-panel"><div class="flow"><span class="flow-node">Discover</span><span class="flow-arrow">→</span><span class="flow-node accent">Plan · Status · Retro</span><span class="flow-arrow">→</span><span class="flow-node">Gated decisions</span></div><div class="flow" style="margin-top:0.7rem"><span class="flow-node">Telemetry backlog</span><span class="flow-arrow">→</span><span class="flow-node">Automated verify</span><span class="flow-arrow">→</span><span class="flow-node accent">Human-approved release</span></div><figcaption>One weekly operating rhythm, with checkable inputs (telemetry, verified references) and a human gate where automation meets production.</figcaption></figure>`;
   if (item.visual === "gold-coast-flow") return `<figure class="visual-panel"><div class="flow"><span class="flow-node">Legacy portal</span><span class="flow-arrow">→</span><span class="flow-node accent">API + ETL</span><span class="flow-arrow">→</span><span class="flow-node">JDE</span><span class="flow-arrow">→</span><span class="flow-node">Finance · Claims · Reports</span></div><figcaption>Data mapping and validation were treated as a continuous flow, not a single cutover event.</figcaption></figure>`;
   if (item.visual === "cloud-modernization") return `<figure class="visual-panel"><div class="timeline"><div class="timeline-row"><span>Hold system</span><div class="timeline-bar wide"></div></div><div class="timeline-row"><span>Recall flow</span><div class="timeline-bar warm"></div></div><div class="timeline-row"><span>Data layer</span><div class="timeline-bar"></div></div><div class="timeline-row"><span>Adoption</span><div class="timeline-bar wide"></div></div></div><figcaption>Four connected workstreams: cloud migration, recall automation, data consolidation, and global change management.</figcaption></figure>`;
   if (item.visual === "alcon-routes") return `<figure class="visual-panel"><div class="route-grid"><div class="route-cell"><strong>NextGen</strong>Patient · Appt · PDF</div><div class="route-cell"><strong>ModMed</strong>Patient · Appt · PDF</div><div class="route-cell"><strong>Nextech</strong>Patient · Appt · PDF</div></div><div class="flow" style="margin-top:1rem"><span class="flow-node accent">Rhapsody</span><span class="flow-arrow">→</span><span class="flow-node">Clinic Connect</span><span class="flow-arrow">+</span><span class="flow-node">Smart Solutions</span></div><figcaption>Three EHR sources × three data types = nine routes, supported by reusable IAM and fault-tolerance patterns.</figcaption></figure>`;
@@ -285,7 +321,7 @@ function artifactVisual(slug) {
 function renderArtifact(slug) {
   const item = artifacts.find((artifact) => artifact.slug === slug);
   if (!item) return renderNotFound();
-  main.innerHTML = `<section class="detail-hero"><div class="container"><span class="eyebrow">${item.type} artifact</span><h1>${item.title}</h1><p class="lede">${item.description}</p></div></section><div class="container detail-layout"><article class="detail-content"><section class="detail-section"><h2>What it does</h2><p>${item.purpose}</p>${artifactVisual(item.slug)}</section><section class="detail-section"><h2>When I use it</h2><p>${item.use}</p></section><section class="detail-section"><h2>In practice</h2><p>This sanitized template is part of a larger operating system: it creates a shared object for a conversation, makes the next decision explicit, and gives the team a repeatable way to inspect progress.</p><div class="button-row"><a class="button button-primary" href="https://github.com/blpatnaik31/tpm-portfolio/blob/main/${item.source}" target="_blank" rel="noreferrer">Open source template <span aria-hidden="true">↗</span></a></div></section></article><aside class="detail-sidebar"><div class="side-label">More artifacts</div><div class="side-list">${artifacts.filter((other) => other.slug !== item.slug).map((other) => `<a href="#/artifacts/${other.slug}">${other.title}</a>`).join("")}</div><div class="side-label">See it applied</div><div class="side-list"><a href="#/work">Browse case studies →</a></div></aside></div>`;
+  main.innerHTML = `<section class="detail-hero"><div class="container"><span class="eyebrow">${item.type} artifact</span><h1>${item.title}</h1><p class="lede">${item.description}</p></div></section><div class="container detail-layout"><article class="detail-content"><section class="detail-section"><h2>What it does</h2><p>${item.purpose}</p>${artifactVisual(item.slug)}</section><section class="detail-section"><h2>When I use it</h2><p>${item.use}</p></section><section class="detail-section"><h2>In practice</h2><p>This sanitized template is part of a larger operating system: it creates a shared object for a conversation, makes the next decision explicit, and gives the team a repeatable way to inspect progress.</p><div class="button-row"><a class="button button-primary" href="#/doc/${item.source}">Read the template <span aria-hidden="true">→</span></a></div></section></article><aside class="detail-sidebar"><div class="side-label">More artifacts</div><div class="side-list">${artifacts.filter((other) => other.slug !== item.slug).map((other) => `<a href="#/artifacts/${other.slug}">${other.title}</a>`).join("")}</div><div class="side-label">See it applied</div><div class="side-list"><a href="#/work">Browse case studies →</a></div></aside></div>`;
 }
 
 function renderAbout() {
@@ -294,6 +330,121 @@ function renderAbout() {
 
 function renderNotFound() {
   main.innerHTML = `<section class="not-found container"><span class="eyebrow">404</span><h1>That page is not on the roadmap.</h1><p class="lede" style="margin-inline:auto">The link may have moved. The work is still here.</p><div class="button-row" style="justify-content:center"><a class="button button-primary" href="#/">Return home</a></div></section>`;
+}
+
+// ---- Document viewer --------------------------------------------------------
+// Renders the Markdown templates and write-ups that the Pages sync copies next to
+// this site, so visitors can read them without access to the private source repo.
+const escapeHtml = (text) => text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+
+function resolveDocPath(base, href) {
+  const parts = base.split("/").slice(0, -1);
+  for (const seg of href.split("/")) {
+    if (seg === "..") parts.pop();
+    else if (seg && seg !== ".") parts.push(seg);
+  }
+  return parts.join("/");
+}
+
+function inlineMarkdown(text, docPath) {
+  const codes = [];
+  let out = escapeHtml(text).replace(/`([^`]+)`/g, (_, c) => `\u0000${codes.push(c) - 1}\u0000`);
+  out = out
+    .replace(/\[([^\]]+)\]\(([^)\s"]+)\)/g, (_, label, href) => {
+      if (/^https?:/.test(href)) return `<a href="${href}" target="_blank" rel="noreferrer">${label}</a>`;
+      if (/\.md(#.*)?$/.test(href)) return `<a href="#/doc/${resolveDocPath(docPath, href.replace(/#.*$/, ""))}">${label}</a>`;
+      return label;
+    })
+    .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
+    .replace(/(^|[^*\w])\*([^*\s][^*]*)\*/g, "$1<em>$2</em>")
+    .replace(/&lt;br\s*\/?&gt;/g, "<br>");
+  return out.replace(/\u0000(\d+)\u0000/g, (_, i) => `<code>${codes[i]}</code>`);
+}
+
+function renderMarkdown(md, docPath) {
+  const lines = md.replace(/\r/g, "").split("\n");
+  const html = [];
+  let i = 0;
+  const inline = (t) => inlineMarkdown(t, docPath);
+  const isBlockStart = (l) => /^(#{1,6} |```|> |\s*[-*] |\s*\d+\. |\||---\s*$)/.test(l);
+  while (i < lines.length) {
+    const line = lines[i];
+    if (!line.trim()) { i++; continue; }
+    if (line.startsWith("```")) {
+      const lang = line.slice(3).trim();
+      const body = [];
+      for (i++; i < lines.length && !lines[i].startsWith("```"); i++) body.push(lines[i]);
+      i++;
+      const label = lang === "mermaid" ? `<div class="side-label">Diagram source (Mermaid)</div>` : "";
+      html.push(`${label}<pre class="code-block"><code>${escapeHtml(body.join("\n"))}</code></pre>`);
+      continue;
+    }
+    const heading = line.match(/^(#{1,6}) (.*)$/);
+    if (heading) {
+      const level = Math.min(heading[1].length + 1, 4);
+      html.push(`<h${level}>${inline(heading[2])}</h${level}>`);
+      i++;
+      continue;
+    }
+    if (/^---\s*$/.test(line)) { html.push("<hr>"); i++; continue; }
+    if (line.startsWith("|")) {
+      const rows = [];
+      for (; i < lines.length && lines[i].startsWith("|"); i++) rows.push(lines[i]);
+      const cells = (r) => r.trim().replace(/^\||\|$/g, "").split("|").map((c) => c.trim());
+      const body = rows.filter((r, n) => !(n === 1 && /^[\s|:-]+$/.test(r)));
+      const [head, ...rest] = body;
+      html.push(`<div class="skills-table-wrap"><table class="skills-table"><thead><tr>${cells(head).map((c) => `<th>${inline(c)}</th>`).join("")}</tr></thead><tbody>${rest.map((r) => `<tr>${cells(r).map((c) => `<td>${inline(c)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`);
+      continue;
+    }
+    if (line.startsWith("> ")) {
+      const quote = [];
+      for (; i < lines.length && lines[i].startsWith(">"); i++) quote.push(lines[i].replace(/^>\s?/, ""));
+      html.push(`<blockquote>${inline(quote.join(" "))}</blockquote>`);
+      continue;
+    }
+    const list = line.match(/^\s*([-*]|\d+\.) /);
+    if (list) {
+      const ordered = /\d/.test(list[1]);
+      const items = [];
+      for (; i < lines.length && /^\s*([-*]|\d+\.) /.test(lines[i]); i++) {
+        let item = lines[i].replace(/^\s*([-*]|\d+\.) /, "");
+        while (i + 1 < lines.length && /^\s{2,}\S/.test(lines[i + 1]) && !/^\s*([-*]|\d+\.) /.test(lines[i + 1])) item += " " + lines[++i].trim();
+        items.push(`<li>${inline(item)}</li>`);
+      }
+      html.push(ordered ? `<ol>${items.join("")}</ol>` : `<ul>${items.join("")}</ul>`);
+      continue;
+    }
+    const para = [];
+    for (; i < lines.length && lines[i].trim() && !isBlockStart(lines[i]); i++) para.push(lines[i].trim());
+    html.push(`<p>${inline(para.join(" "))}</p>`);
+  }
+  return html.join("\n");
+}
+
+async function fetchDoc(path) {
+  // On the live site the sync copies docs next to index.html. In a local preview of
+  // the source repo they sit one level up, so fall back to that.
+  for (const url of [path, `../${path}`]) {
+    try {
+      const res = await fetch(url);
+      if (res.ok) return await res.text();
+    } catch (_) { /* try the next location */ }
+  }
+  return null;
+}
+
+const DOC_PATH = /^artifacts\/[\w.-]+\.md$/;
+
+async function renderDoc(path) {
+  const item = artifacts.find((a) => a.source === path);
+  if (!DOC_PATH.test(path)) return renderNotFound();
+  main.innerHTML = `<section class="detail-hero"><div class="container"><span class="eyebrow">Template</span><h1>${item ? item.title : "Template"}</h1></div></section><div class="container detail-layout"><article class="detail-content doc-body"><p>Loading…</p></article></div>`;
+  const md = await fetchDoc(path);
+  if (window.location.hash !== `#/doc/${path}`) return;
+  if (md === null) return renderNotFound();
+  const body = md.replace(/^# .*\n+/, "");
+  const title = (md.match(/^# (.*)$/m) || [])[1] || (item && item.title) || path;
+  main.innerHTML = `<section class="detail-hero"><div class="container"><span class="eyebrow">${item ? `${item.type} template` : "Template"}</span><h1>${inlineMarkdown(title, path)}</h1></div></section><div class="container detail-layout"><article class="detail-content doc-body">${renderMarkdown(body, path)}</article><aside class="detail-sidebar"><div class="side-label">About this template</div><div class="side-list">${item ? `<a href="#/artifacts/${item.slug}">${item.title} overview →</a>` : ""}<a href="#/artifacts">All artifacts →</a></div></aside></div>`;
 }
 
 function updateNav(path) {
@@ -308,8 +459,9 @@ function updateNav(path) {
 function render() {
   const hash = window.location.hash.replace(/^#/, "") || "/";
   const parts = hash.split("/").filter(Boolean);
-  updateNav(`/${parts[0] || ""}`);
-  if (parts[0] === "work" && parts[1]) renderCaseStudy(parts[1]);
+  updateNav(`/${parts[0] === "doc" ? "artifacts" : parts[0] || ""}`);
+  if (parts[0] === "doc" && parts[1]) renderDoc(parts.slice(1).join("/"));
+  else if (parts[0] === "work" && parts[1]) renderCaseStudy(parts[1]);
   else if (parts[0] === "work") renderWork();
   else if (parts[0] === "artifacts" && parts[1]) renderArtifact(parts[1]);
   else if (parts[0] === "artifacts") renderArtifacts();
